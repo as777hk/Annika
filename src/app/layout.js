@@ -16,7 +16,6 @@ const notoBengali = Noto_Sans_Bengali({
 
 export const metadata = {
   verification: { google: "googleae408a17cd9fd496.html" },
-  verification: { google: "googleae408a17cd9fd496.html" },
   title: "বাজার দর — প্রয়োজনীয় পণ্যের দাম এক নজরে",
   description:
     "চাল, ডাল, তেল, সবজি, মাছ, মাংস, ডিম-দুধ ও মসলার দাম — বাংলাদেশের বিভিন্ন বাজারের আজকের দাম ও পরিবর্তন এক জায়গায়।",
