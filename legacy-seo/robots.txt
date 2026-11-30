@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://annika-hk777.vercel.app/sitemap.xml
