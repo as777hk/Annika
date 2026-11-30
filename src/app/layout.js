@@ -15,6 +15,8 @@ const notoBengali = Noto_Sans_Bengali({
 });
 
 export const metadata = {
+  alternates: { canonical: "/" },
+  metadataBase: new URL("https://annika-hk777.vercel.app"),
   verification: { google: "googleae408a17cd9fd496.html" },
   title: "বাজার দর — প্রয়োজনীয় পণ্যের দাম এক নজরে",
   description:
