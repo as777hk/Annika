@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://annika-hk777.vercel.app/sitemap.xml
+Sitemap: https://annika-three.vercel.app/sitemap.xml
