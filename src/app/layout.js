@@ -16,7 +16,7 @@ const notoBengali = Noto_Sans_Bengali({
 
 export const metadata = {
   alternates: { canonical: "/" },
-  metadataBase: new URL("https://annika-hk777.vercel.app"),
+  metadataBase: new URL("https://annika-three.vercel.app"),
   title: "বাজার দর — প্রয়োজনীয় পণ্যের দাম এক নজরে",
   description:
     "চাল, ডাল, তেল, সবজি, মাছ, মাংস, ডিম-দুধ ও মসলার দাম — বাংলাদেশের বিভিন্ন বাজারের আজকের দাম ও পরিবর্তন এক জায়গায়।",
