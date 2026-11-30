@@ -1,4 +1,4 @@
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://annika-three.vercel.app";
+const siteUrl = "https://annika-three.vercel.app";
 
 export default function sitemap() {
   return [{ url: siteUrl, lastModified: new Date(), changeFrequency: "weekly", priority: 1 }];
