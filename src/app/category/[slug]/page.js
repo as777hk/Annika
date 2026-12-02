@@ -59,7 +59,7 @@ export async function generateMetadata({ params }) {
     title: `${category.nameBn} এর আজকের বাজারদর | বাজার দর`,
     description: `বাংলাদেশের বিভিন্ন বাজারে ${category.nameBn} এর আজকের দাম, বাজারভিত্তিক সর্বনিম্ন-সর্বোচ্চ ও গড় মূল্য দেখুন।`,
   };
-  const canonical = `/category/${slug}`;
+  const canonical = `${siteUrl}/category/${slug}`;
 
   return {
     title: copy.title,
