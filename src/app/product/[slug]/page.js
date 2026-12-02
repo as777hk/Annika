@@ -19,7 +19,7 @@ export async function generateMetadata({ params }) {
 
   const title = `${product.nameBn} এর আজকের দাম | বাজার দর`;
   const description = `${product.nameBn} এর আজকের বাজারদর, গতকালের দামের তুলনা এবং বাংলাদেশের বিভিন্ন বাজারের সর্বনিম্ন-সর্বোচ্চ মূল্য দেখুন।`;
-  const canonical = `/product/${encodeURIComponent(product.slug || slug)}`;
+  const canonical = `${siteUrl}/product/${encodeURIComponent(product.slug || slug)}`;
 
   return {
     title,
