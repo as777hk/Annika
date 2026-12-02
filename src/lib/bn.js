@@ -61,9 +61,21 @@ const BANGLA_MONTHS = [
   "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর",
 ];
 
-// Static Bengali date (server-safe) — used in layout/navbar
+// Current Bengali date in Bangladesh time, safe for server rendering.
 export function todayBn() {
-  return "১০ অক্টোবর, ২০২৬";
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Dhaka",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+  }).formatToParts(new Date());
+
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  const day = toBn(values.day);
+  const month = BANGLA_MONTHS[Number(values.month) - 1];
+  const year = toBn(values.year);
+
+  return `${day} ${month}, ${year}`;
 }
 
 // For client-side dynamic date if needed
