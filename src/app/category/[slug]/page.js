@@ -1,40 +1,140 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import CategoryListing from "@/components/CategoryListing";
 import { getAllCategories, getAllProducts } from "@/lib/api";
 
-export default async function CategoryPage({ params }) {
-  const { slug } = await params;
+const siteUrl = "https://annika-hk777.vercel.app";
+
+const categoryCopy = {
+  chal: {
+    title: "চালের আজকের বাজারদর | বাজার দর",
+    description: "বাংলাদেশের বিভিন্ন বাজারে চালের আজকের দাম, বাজারভিত্তিক সর্বনিম্ন-সর্বোচ্চ ও গড় মূল্য এবং দামের পরিবর্তন দেখুন।",
+  },
+  dal: {
+    title: "ডালের আজকের বাজারদর | বাজার দর",
+    description: "বাংলাদেশের বিভিন্ন বাজারে ডালের আজকের দাম, বাজারভিত্তিক তুলনা, সর্বনিম্ন-সর্বোচ্চ ও গড় মূল্য দেখুন।",
+  },
+  tel: {
+    title: "তেলের আজকের বাজারদর | বাজার দর",
+    description: "বাংলাদেশের বিভিন্ন বাজারে ভোজ্যতেলের আজকের দাম ও বাজারভিত্তিক মূল্য পরিবর্তন এক জায়গায় দেখুন।",
+  },
+  sobji: {
+    title: "সবজির আজকের বাজারদর | বাজার দর",
+    description: "বাংলাদেশের বিভিন্ন বাজারে সবজির আজকের দাম, সর্বনিম্ন-সর্বোচ্চ ও গড় মূল্য তুলনা করুন।",
+  },
+  mach: {
+    title: "মাছের আজকের বাজারদর | বাজার দর",
+    description: "বাংলাদেশের বিভিন্ন বাজারে মাছের আজকের দাম ও বাজারভিত্তিক দামের তুলনা দেখুন।",
+  },
+  mangsho: {
+    title: "মাংসের আজকের বাজারদর | বাজার দর",
+    description: "বাংলাদেশের বিভিন্ন বাজারে মাংসের আজকের দাম, সর্বনিম্ন-সর্বোচ্চ ও গড় মূল্য দেখুন।",
+  },
+  "dim-dui": {
+    title: "ডিম ও দুধের আজকের বাজারদর | বাজার দর",
+    description: "বাংলাদেশের বিভিন্ন বাজারে ডিম ও দুধের আজকের দাম এবং বাজারভিত্তিক মূল্য তুলনা করুন।",
+  },
+  mosla: {
+    title: "মসলার আজকের বাজারদর | বাজার দর",
+    description: "বাংলাদেশের বিভিন্ন বাজারে মসলার আজকের দাম, সর্বনিম্ন-সর্বোচ্চ ও গড় মূল্য তুলনা করুন।",
+  },
+};
+
+async function findCategory(slug) {
   const categories = await getAllCategories();
-  const category = categories.find((item) => item.slug === slug);
-
-  if (!category) return <EmptyCategoryState invalid />;
-
-  const allProducts = await getAllProducts();
-  const products = allProducts.filter((product) => product.category === slug);
-
-  return <CategoryListing category={category} products={products} />;
+  return categories.find((item) => item.slug === slug) || null;
 }
 
-function EmptyCategoryState({ invalid = false }) {
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const category = await findCategory(slug);
+  if (!category) {
+    return {
+      title: "ক্যাটাগরি পাওয়া যায়নি | বাজার দর",
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const copy = categoryCopy[slug] || {
+    title: `${category.nameBn} এর আজকের বাজারদর | বাজার দর`,
+    description: `বাংলাদেশের বিভিন্ন বাজারে ${category.nameBn} এর আজকের দাম, বাজারভিত্তিক সর্বনিম্ন-সর্বোচ্চ ও গড় মূল্য দেখুন।`,
+  };
+  const canonical = `/category/${slug}`;
+
+  return {
+    title: copy.title,
+    description: copy.description,
+    alternates: { canonical },
+    openGraph: {
+      title: copy.title,
+      description: copy.description,
+      url: `${siteUrl}${canonical}`,
+      siteName: "বাজার দর",
+      locale: "bn_BD",
+      type: "website",
+    },
+    twitter: {
+      card: "summary",
+      title: copy.title,
+      description: copy.description,
+    },
+  };
+}
+
+export default async function CategoryPage({ params }) {
+  const { slug } = await params;
+  const [categories, allProducts] = await Promise.all([
+    getAllCategories(),
+    getAllProducts(),
+  ]);
+  const category = categories.find((item) => item.slug === slug);
+
+  // Return a real 404 status for unknown category slugs, not a soft-404 page.
+  if (!category) notFound();
+
+  const products = allProducts.filter((product) => product.category === slug);
+  const copy = categoryCopy[slug] || {
+    title: `${category.nameBn} এর আজকের বাজারদর`,
+    description: `বাংলাদেশের বিভিন্ন বাজারে ${category.nameBn} এর আজকের দাম ও বাজারভিত্তিক তুলনা দেখুন।`,
+  };
+  const pageUrl = `${siteUrl}/category/${slug}`;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: copy.title,
+        description: copy.description,
+        url: pageUrl,
+        inLanguage: "bn-BD",
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: products.length,
+          itemListElement: products.map((product, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: product.nameBn,
+            url: `${siteUrl}/product/${encodeURIComponent(product.slug || product.id || product.nameBn)}`,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "হোম", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: category.nameBn, item: pageUrl },
+        ],
+      },
+    ],
+  };
+
   return (
-    <div className="min-h-[50vh] flex items-center justify-center py-10">
-      <div className="w-full max-w-xl bg-white border border-dashed border-slate-300 rounded-2xl p-8 sm:p-12 text-center">
-        <div className="text-6xl mb-4" aria-hidden="true">{invalid ? "🔎" : "🧺"}</div>
-        <p className="text-sm font-semibold tracking-widest text-green-700 mb-2">
-          {invalid ? "404 · NOT FOUND" : "NO PRODUCTS YET"}
-        </p>
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-800 mb-2">
-          {invalid ? "ক্যাটাগরিটি খুঁজে পাওয়া যায়নি" : "এই ক্যাটাগরিতে কোনো পণ্য নেই"}
-        </h1>
-        <p className="text-slate-500 mb-6">
-          {invalid
-            ? "লিংকটি সঠিক কি না দেখুন, অথবা হোম পেজ থেকে একটি ক্যাটাগরি বেছে নিন।"
-            : "এই ক্যাটাগরিতে এখন পণ্যের তথ্য পাওয়া যাচ্ছে না। পরে আবার দেখুন।"}
-        </p>
-        <Link href="/" className="inline-flex items-center justify-center bg-green-600 hover:bg-green-700 text-white font-medium px-6 py-3 rounded-lg transition-colors">
-          হোম পেজে ফিরে যান
-        </Link>
-      </div>
-    </div>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
+      <CategoryListing category={category} products={products} />
+    </>
   );
 }
