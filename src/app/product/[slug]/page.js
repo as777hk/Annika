@@ -5,6 +5,11 @@ import { formatBn, translateUnit } from "@/lib/bn";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+export const metadata = {
+  title: "পণ্যের বিস্তারিত | বাজার দর",
+  robots: { index: false, follow: true },
+};
+
 export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
 
