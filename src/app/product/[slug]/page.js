@@ -2,27 +2,53 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatBn, translateUnit } from "@/lib/bn";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { getProductBySlug } from "@/lib/api";
 
 export const metadata = {
   title: "পণ্যের বিস্তারিত | বাজার দর",
   robots: { index: false, follow: true },
 };
 
+const siteUrl = "https://annika-hk777.vercel.app";
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+
+  if (!product) {
+    return {
+      title: "পণ্য পাওয়া যায়নি | বাজার দর",
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const title = `${product.nameBn} এর আজকের দাম | বাজার দর`;
+  const description = `${product.nameBn} এর আজকের বাজারদর, গতকালের দামের তুলনা এবং বাংলাদেশের বিভিন্ন বাজারের সর্বনিম্ন-সর্বোচ্চ মূল্য দেখুন।`;
+  const canonical = `/product/${encodeURIComponent(product.slug || slug)}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title,
+      description,
+      url: `${siteUrl}${canonical}`,
+      siteName: "বাজার দর",
+      locale: "bn_BD",
+      type: "website",
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+    },
+    robots: { index: true, follow: true },
+  };
+}
+
 export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
-
-  // Load the auth service only when a request reaches this page. This keeps
-  // production builds independent of deployment-only secrets and database URLs.
-  const { auth } = await import("@/lib/auth");
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) {
-    redirect(`/signin?redirect=${encodeURIComponent(`/product/${slug}`)}`);
-  }
 
   return (
     <Suspense fallback={<ProductSkeleton />}>
@@ -32,35 +58,10 @@ export default async function ProductDetailPage({ params }) {
 }
 
 async function ProductContent({ slug }) {
-  let product = null;
-
-  const urls = [
-    "https://openapi.programming-hero.com/api/bazardor",
-    "https://api.api-store.workers.dev/api/bazardor",
-    "https://api.abcz.workers.dev/api/bazardor",
-  ];
-
-  for (const base of urls) {
-    try {
-      const res = await fetch(`${base}/products`, { cache: "no-store" });
-      if (!res.ok) continue;
-      const all = await res.json();
-      if (!Array.isArray(all) || all.length === 0) continue;
-
-      const found = all.find((p) => p.slug === slug);
-      if (found) {
-        product = found;
-        break;
-      }
-    } catch (err) {
-      console.error(`Failed: ${base}`, err);
-      continue;
-    }
-  }
-
-  if (!product) {
-    notFound();
-  }
+  // Market prices and product descriptions are public information; users do not
+  // need an account to view a commodity price detail page.
+  const product = await getProductBySlug(slug);
+  if (!product) notFound();
 
   const markets = product.markets || [];
 
@@ -98,8 +99,40 @@ async function ProductContent({ slug }) {
       ? "bg-green-50 text-green-600"
       : "bg-slate-100 text-slate-500";
 
+  const canonicalUrl = `${siteUrl}/product/${encodeURIComponent(product.slug || slug)}`;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        name: product.nameBn,
+        description: `${product.nameBn} এর আজকের বাজারদর এবং বাজারভিত্তিক মূল্যতুলনা।`,
+        category: product.categoryNameBn,
+        sku: String(product.id || product.slug),
+        additionalProperty: [
+          { "@type": "PropertyValue", name: "Today's reference price (BDT)", value: Number(product.today) },
+          { "@type": "PropertyValue", name: "Yesterday's reference price (BDT)", value: Number(product.yesterday) },
+          { "@type": "PropertyValue", name: "Price unit", value: product.unit },
+          { "@type": "PropertyValue", name: "Markets compared", value: cleanedMarkets.length },
+        ],
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "হোম", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: product.categoryNameBn, item: `${siteUrl}/category/${product.category}` },
+          { "@type": "ListItem", position: 3, name: product.nameBn, item: canonicalUrl },
+        ],
+      },
+    ],
+  };
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
       <nav className="text-sm text-slate-500 mb-4 flex items-center gap-2 flex-wrap">
         <Link href="/" className="hover:text-green-600">
           হোম
