@@ -51,7 +51,7 @@ export default function CategoryListing({ category, products }) {
           {category.icon || "🧺"}
         </div>
         <div className="flex-1 min-w-0">
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-800">{category.nameBn}</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-slate-800">{category.nameBn} এর আজকের বাজারদর</h1>
           <p className="text-sm text-slate-500 mt-1">আজকের দাম ও পরিবর্তন</p>
         </div>
       </div>
