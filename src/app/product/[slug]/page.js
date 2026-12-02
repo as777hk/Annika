@@ -4,11 +4,6 @@ import { notFound } from "next/navigation";
 import { formatBn, translateUnit } from "@/lib/bn";
 import { getProductBySlug } from "@/lib/api";
 
-export const metadata = {
-  title: "পণ্যের বিস্তারিত | বাজার দর",
-  robots: { index: false, follow: true },
-};
-
 const siteUrl = "https://annika-hk777.vercel.app";
 
 export async function generateMetadata({ params }) {
