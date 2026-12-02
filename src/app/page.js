@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Hero from "@/components/Hero";
 import LiveProductGrid from "@/components/LiveProductGrid";
 import { SectionSkeleton } from "@/components/Skeleton";
@@ -13,6 +14,38 @@ export default function HomePage() {
   return (
     <div>
       <Hero />
+
+      <section className="mb-10 rounded-2xl border border-slate-200 bg-white p-5 md:p-7" aria-labelledby="market-categories-heading">
+        <div className="mb-4">
+          <h2 id="market-categories-heading" className="text-xl md:text-2xl font-bold text-slate-800">
+            ক্যাটাগরি অনুযায়ী আজকের বাজারদর
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            চাল, ডাল, তেল, সবজি, মাছ, মাংস, ডিম-দুধ ও মসলার বাজারভিত্তিক দাম দেখুন।
+          </p>
+        </div>
+        <nav aria-label="পণ্যের ক্যাটাগরি" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {[
+            ["চাল", "chal", "🍚"],
+            ["ডাল", "dal", "🫘"],
+            ["তেল", "tel", "🛢️"],
+            ["সবজি", "sobji", "🥬"],
+            ["মাছ", "mach", "🐟"],
+            ["মাংস", "mangsho", "🍗"],
+            ["ডিম-দুধ", "dim-dui", "🥛"],
+            ["মসলা", "mosla", "🌶️"],
+          ].map(([label, slug, icon]) => (
+            <Link
+              key={slug}
+              href={`/category/${slug}`}
+              className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-medium text-slate-700 transition-colors hover:border-green-300 hover:bg-green-50 hover:text-green-800"
+            >
+              <span aria-hidden="true">{icon}</span>
+              <span>{label} এর দাম</span>
+            </Link>
+          ))}
+        </nav>
+      </section>
 
       {/* Section A — আজ দাম বেড়েছে */}
       <Suspense fallback={<SectionWrapper title="আজ দাম বেড়েছে ▲" skeleton />}>
