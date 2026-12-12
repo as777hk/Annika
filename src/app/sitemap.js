@@ -25,7 +25,6 @@ const knownProductSlugs = [
 ];
 
 export default async function sitemap() {
-  const lastModified = new Date();
   let products = [];
 
   try {
@@ -41,19 +40,16 @@ export default async function sitemap() {
   return [
     {
       url: siteUrl,
-      lastModified,
       changeFrequency: "daily",
       priority: 1,
     },
     ...publicCategorySlugs.map((slug) => ({
       url: `${siteUrl}/category/${slug}`,
-      lastModified,
       changeFrequency: "daily",
       priority: 0.9,
     })),
     ...[...new Set(productSlugs)].map((slug) => ({
       url: `${siteUrl}/product/${encodeURIComponent(slug)}`,
-      lastModified,
       changeFrequency: "daily",
       priority: 0.8,
     })),
