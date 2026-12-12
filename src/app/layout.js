@@ -25,6 +25,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="bn" className={notoBengali.variable}>
+      <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5HV58Q9D"></script>
+        <script dangerouslySetInnerHTML={{ __html: "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());" }} />
+      </head>
       <body className="min-h-screen flex flex-col bg-slate-50">
         <Suspense fallback={<div className="h-28 bg-white border-b border-slate-200" aria-hidden="true" />}>
           <Navbar />
